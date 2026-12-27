@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardware Utility v1.0 [VID:0079 PID:0006]</title>
+    <!-- Bootstrap 5 Grid & Utilities -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* =========================================================
+           TEMA RETRO KLASIK: VISUAL BASIC 6.0 / WINDOWS 95 CLASSIC
+           ========================================================= */
+        :root {
+            --win-bg: #c0c0c0;
+            --win-light: #ffffff;
+            --win-highlight: #dfdfdf;
+            --win-shadow: #808080;
+            --win-dark: #000000;
+            --win-title-start: #000080;
+            --win-title-end: #1084d0;
+            --win-text: #000000;
+            --win-font: "MS Sans Serif", "Tahoma", "Segoe UI", Arial, sans-serif;
+            --win-mono: "Courier New", Courier, monospace;
+        }
+
+        body {
+            background-color: #008080; /* Classic Win95 Teal Desktop */
+            font-family: var(--win-font);
+            font-size: 12px;
+            color: var(--win-text);
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+        }
+
+        /* Window Container Utama */
+        .vb-window {
+            background-color: var(--win-bg);
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-dark);
+            border-bottom: 2px solid var(--win-dark);
+            box-shadow: inset 1px 1px 0 var(--win-highlight), inset -1px -1px 0 var(--win-shadow), 3px 3px 10px rgba(0,0,0,0.45);
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* Title Bar Biru Tua Gradasi */
+        .vb-titlebar {
+            background: linear-gradient(90deg, var(--win-title-start) 0%, var(--win-title-end) 100%);
+            color: #ffffff;
+            font-weight: bold;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            font-size: 13px;
+            letter-spacing: 0.2px;
+        }
+
+        .vb-titlebar-controls {
+            display: flex;
+            gap: 2px;
+        }
+
+        .vb-win-btn {
+            width: 18px;
+            height: 16px;
+            background: var(--win-bg);
+            color: #000;
+            border-top: 1px solid var(--win-light);
+            border-left: 1px solid var(--win-light);
+            border-right: 1px solid var(--win-dark);
+            border-bottom: 1px solid var(--win-dark);
+            font-size: 10px;
+            line-height: 12px;
+            text-align: center;
+            font-weight: bold;
+            cursor: default;
+            padding: 0;
+        }
+
+        /* Menu Bar Klasik */
+        .vb-menubar {
+            background-color: var(--win-bg);
+            border-bottom: 1px solid var(--win-shadow);
+            padding: 2px 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 11px;
+        }
+
+        .vb-menubar span {
+            cursor: pointer;
+            padding: 1px 4px;
+        }
+
+        .vb-menubar span:hover {
+            background-color: var(--win-title-start);
+            color: #fff;
+        }
+
+        /* Panel 3D Outset & Inset */
+        .vb-panel {
+            background-color: var(--win-bg);
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-shadow);
+            border-bottom: 2px solid var(--win-shadow);
+            padding: 8px;
+        }
+
+        .vb-inset {
+            background-color: #ffffff;
+            border-top: 2px solid var(--win-shadow);
+            border-left: 2px solid var(--win-shadow);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+            box-shadow: inset 1px 1px 0 var(--win-dark);
+        }
+
+        /* Frame / GroupBox gaya VB6 */
+        fieldset.vb-frame {
+            border: 1px solid var(--win-shadow);
+            box-shadow: 1px 1px 0 var(--win-light) inset, 1px 1px 0 var(--win-light);
+            padding: 8px 10px 10px 10px;
+            margin-bottom: 10px;
+            background-color: var(--win-bg);
+        }
+
+        fieldset.vb-frame legend {
+            float: none;
+            width: auto;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 0 5px;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        /* Tombol 3D Klasik */
+        .vb-btn {
+            background-color: var(--win-bg);
+            color: #000000;
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-dark);
+            border-bottom: 2px solid var(--win-dark);
+            box-shadow: inset -1px -1px 0 var(--win-shadow);
+            font-family: var(--win-font);
+            font-size: 11px;
+            padding: 4px 10px;
+            cursor: pointer;
+            border-radius: 0 !important;
+        }
+
+        .vb-btn:hover:not(:disabled) {
+            background-color: #d4d4d4;
+        }
+
+        .vb-btn:active:not(:disabled),
+        .vb-btn.active-pressed {
+            border-top: 2px solid var(--win-dark);
+            border-left: 2px solid var(--win-dark);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+            box-shadow: inset 1px 1px 0 var(--win-shadow);
+            padding: 5px 9px 3px 11px;
+        }
+
+        .vb-btn:disabled {
+            color: #808080;
+            text-shadow: 1px 1px 0 #fff;
+            cursor: not-allowed;
+        }
+
+        .vb-btn-primary {
+            outline: 1px dotted #000;
+            outline-offset: -4px;
+            font-weight: bold;
+        }
+
+        .vb-btn-danger {
+            color: #800000;
+            font-weight: bold;
+        }
+
+        /* Input & Select Klasik */
+        .vb-select, .vb-input {
+            background-color: #ffffff;
+            color: #000;
+            border-top: 2px solid var(--win-shadow);
+            border-left: 2px solid var(--win-shadow);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+            font-family: var(--win-mono);
+            font-size: 11px;
+            padding: 2px 4px;
+            border-radius: 0 !important;
+        }
+
+        /* Indikator LED Status */
+        .led-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 1px solid #000;
+            vertical-align: middle;
+            margin-right: 5px;
+            background-color: #700000;
+            box-shadow: inset 1px 1px 2px rgba(255,255,255,0.4);
+        }
+
+        .led-connected {
+            background-color: #00e600;
+            box-shadow: 0 0 6px #00ff00, inset 1px 1px 2px #ffffff;
+        }
+
+        .led-listening {
+            background-color: #ffcc00;
+            animation: blinkLed 0.6s infinite alternate;
+        }
+
+        @keyframes blinkLed {
+            from { opacity: 1; }
+            to { opacity: 0.25; }
+        }
+
+        /* Visualizer Controller */
+        .pad-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #a0a0a0;
+            color: #222;
+            border-top: 2px solid #fff;
+            border-left: 2px solid #fff;
+            border-right: 2px solid #404040;
+            border-bottom: 2px solid #404040;
+            font-family: var(--win-mono);
+            font-weight: bold;
+            font-size: 11px;
+            min-width: 38px;
+            height: 28px;
+            user-select: none;
+            transition: background-color 0.05s;
+        }
+
+        .pad-badge.lit {
+            background-color: #000080;
+            color: #00ff00;
+            border-top: 2px solid #000;
+            border-left: 2px solid #000;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            box-shadow: 0 0 6px rgba(0, 255, 0, 0.6);
+        }
+
+        .analog-box {
+            width: 84px;
+            height: 84px;
+            background-color: #111;
+            border-top: 2px solid var(--win-shadow);
+            border-left: 2px solid var(--win-shadow);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .analog-crosshair-h, .analog-crosshair-v {
+            position: absolute;
+            background-color: #005500;
+        }
+        .analog-crosshair-h { top: 50%; left: 0; right: 0; height: 1px; }
+        .analog-crosshair-v { left: 50%; top: 0; bottom: 0; width: 1px; }
+
+        .analog-dot {
+            width: 14px;
+            height: 14px;
+            background-color: #00ff00;
+            border: 1px solid #fff;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Tabel Mapping */
+        .vb-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            background-color: #fff;
+        }
+
+        .vb-table th {
+            background-color: var(--win-bg);
+            border-top: 1px solid var(--win-light);
+            border-left: 1px solid var(--win-light);
+            border-right: 1px solid var(--win-shadow);
+            border-bottom: 1px solid var(--win-shadow);
+            padding: 4px 6px;
+            text-align: left;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        .vb-table td {
+            border: 1px solid #d0d0d0;
+            padding: 3px 6px;
+            vertical-align: middle;
+        }
+
+        .vb-table tr.active-row td {
+            background-color: #ffffcc;
+        }
+
+        .table-scroll {
+            max-height: 295px;
+            overflow-y: auto;
+        }
+
+        /* Slider Trackbar VB6 */
+        input[type="range"].vb-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #808080;
+            border-top: 1px solid #000;
+            border-left: 1px solid #000;
+            border-right: 1px solid #fff;
+            border-bottom: 1px solid #fff;
+            outline: none;
+        }
+
+        input[type="range"].vb-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 22px;
+            background: var(--win-bg);
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-dark);
+            border-bottom: 2px solid var(--win-dark);
+            cursor: pointer;
+        }
+
+        /* Konsol Log */
+        .vb-console {
+            background-color: #000000;
+            color: #00ff00;
+            font-family: var(--win-mono);
+            font-size: 11px;
+            height: 120px;
+            overflow-y: auto;
+            padding: 6px;
+            border-top: 2px solid var(--win-shadow);
+            border-left: 2px solid var(--win-shadow);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+            white-space: pre-wrap;
+        }
+
+        /* Tab Klasik */
+        .vb-tab-btn {
+            background: var(--win-bg);
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-dark);
+            border-bottom: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-right: 2px;
+            position: relative;
+            top: 2px;
+        }
+
+        .vb-tab-btn.active {
+            font-weight: bold;
+            padding-bottom: 6px;
+            z-index: 2;
+        }
+
+        .vb-tab-content {
+            border-top: 2px solid var(--win-light);
+            border-left: 2px solid var(--win-light);
+            border-right: 2px solid var(--win-dark);
+            border-bottom: 2px solid var(--win-dark);
+            padding: 10px;
+            background: var(--win-bg);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Status Bar Bawah */
+        .vb-statusbar {
+            border-top: 1px solid var(--win-shadow);
+            padding: 3px 6px;
+            font-size: 11px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background-color: var(--win-bg);
+        }
+
+        .vb-status-cell {
+            border-top: 1px solid var(--win-shadow);
+            border-left: 1px solid var(--win-shadow);
+            border-right: 1px solid var(--win-light);
+            border-bottom: 1px solid var(--win-light);
+            padding: 1px 8px;
+        }
+
+        /* Modal Alert Custom (Non-alert()) */
+        .vb-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .vb-modal-overlay.show {
+            display: flex;
+        }
+        .vb-modal-box {
+            width: 92%;
+            max-width: 420px;
+        }
+
+        .font-mono-sm {
+            font-family: var(--win-mono);
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="vb-window">
+    <!-- 1. TITLE BAR -->
+    <div class="vb-titlebar">
+        <div>
+            <span>🎮</span> Microntek USB-to-XInput Mapper &amp; Hardware Utility v1.0 [VID:0079 PID:0006]
+        </div>
+        <div class="vb-titlebar-controls">
+            <button class="vb-win-btn" type="button" title="Minimize">_</button>
+            <button class="vb-win-btn" type="button" title="Maximize">□</button>
+            <button class="vb-win-btn" type="button" title="Close" onclick="logMsg('SYSTEM', 'Window close ignored (Utility mode aktif).')">×</button>
+        </div>
+    </div>
+
+    <!-- MENU BAR -->
+    <div class="vb-menubar">
+        <span onclick="saveConfig()"><u>F</u>ile &gt; Save Config</span>
+        <span onclick="exportJson()"><u>E</u>xport JSON</span>
+        <span onclick="document.getElementById('importFile').click()"><u>I</u>mport JSON</span>
+        <span onclick="resetDefaults()"><u>R</u>eset Default</span>
+        <span onclick="switchTab('bridge')"><u>X</u>Input Bridge</span>
+        <span onclick="clearLog()"><u>C</u>lear Log</span>
+        <input type="file" id="importFile" accept=".json" class="d-none" onchange="importJson(event)">
+    </div>
+
+    <div class="p-2 p-md-3">
+        <!-- 2. HEADER & STATUS KONEKSI HARDWARE -->
+        <fieldset class="vb-frame">
+            <legend>1. Hardware Identification &amp; Connection Status</legend>
+            <div class="row g-2 align-items-center">
+                <div class="col-12 col-lg-5">
+                    <div class="vb-inset p-2 font-mono-sm">
+                        <div><strong>Target HW :</strong> Microntek USB Joystick</div>
+                        <div><strong>Standard  :</strong> STANDARD GAMEPAD (DirectInput)</div>
+                        <div><strong>USB ID    :</strong> Vendor: <span style="color:#000080;font-weight:bold;">0079</span> | Product: <span style="color:#000080;font-weight:bold;">0006</span></div>
+                        <div class="mt-1">
+                            <span id="statusLed" class="led-indicator"></span>
+                            <strong>Status:</strong> <span id="statusText" style="color:#800000;font-weight:bold;">DISCONNECTED</span>
+                        </div>
+                        <div class="text-truncate" title="ID Terdeteksi"><strong>Device ID :</strong> <span id="detectedIdText">- Belum terkunci -</span></div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-7">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <button id="btnDetect" class="vb-btn vb-btn-primary" onclick="startDetection()">
+                            ⚡ Press Any Button to Detect
+                        </button>
+                        <button id="btnDemo" class="vb-btn" onclick="toggleDemoMode()">
+                            🖥️ Simulasi Demo / Hardware Virtual: OFF
+                        </button>
+                        <button class="vb-btn vb-btn-danger" onclick="disconnectDevice()">
+                            ⏏ Release / Reset Lock
+                        </button>
+                    </div>
+                    <div class="font-mono-sm p-1" style="background:#ffffe1;border:1px solid #808080;">
+                        <strong>Petunjuk:</strong> Colok controller Microntek (0079:0006), klik <em>Press Any Button to Detect</em> lalu tekan tombol fisik apa saja untuk mengunci ID. Jika tidak ada controller fisik, aktifkan <strong>Simulasi Demo</strong>.
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- NAVIGATION TABS -->
+        <div class="d-flex flex-wrap mt-2">
+            <button id="tabBtnMapper" class="vb-tab-btn active" onclick="switchTab('mapper')">
+                🕹️ Mapper &amp; Visualizer
+            </button>
+            <button id="tabBtnHaptics" class="vb-tab-btn" onclick="switchTab('haptics')">
+                ⚡ Motor Getar (0.0V - 5.0V)
+            </button>
+            <button id="tabBtnBridge" class="vb-tab-btn" onclick="switchTab('bridge')">
+                📄 Export XInput Bridge / Profile
+            </button>
+        </div>
+
+        <!-- TAB CONTENT -->
+        <div class="vb-tab-content mb-2">
+
+            <!-- TAB 1: MAPPER & VISUALIZER -->
+            <div id="tabMapper">
+                <div class="row g-3">
+                    <!-- SISI KIRI: VISUALIZER REAL-TIME -->
+                    <div class="col-12 col-lg-5">
+                        <fieldset class="vb-frame h-100 mb-0">
+                            <legend>Real-Time XInput Output Visualizer</legend>
+
+                            <!-- Shoulder & Triggers -->
+                            <div class="d-flex justify-content-between mb-2">
+                                <div class="d-flex gap-1">
+                                    <span id="vis_LT" class="pad-badge" title="Left Trigger">LT</span>
+                                    <span id="vis_LB" class="pad-badge" title="Left Bumper">LB</span>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <span id="vis_RB" class="pad-badge" title="Right Bumper">RB</span>
+                                    <span id="vis_RT" class="pad-badge" title="Right Trigger">RT</span>
+                                </div>
+                            </div>
+
+                            <!-- Center Buttons (Back / Start) -->
+                            <div class="d-flex justify-content-center gap-3 mb-3">
+                                <span id="vis_Back" class="pad-badge px-2">BACK</span>
+                                <span id="vis_Start" class="pad-badge px-2">START</span>
+                            </div>
+
+                            <!-- D-Pad & Face Buttons -->
+                            <div class="row g-2 align-items-center text-center mb-3">
+                                <div class="col-6">
+                                    <div class="font-mono-sm fw-bold mb-1">D-PAD</div>
+                                    <div class="d-inline-grid" style="grid-template-columns: repeat(3, 32px); gap: 2px;">
+                                        <div></div>
+                                        <span id="vis_UP" class="pad-badge" style="min-width:32px;">▲</span>
+                                        <div></div>
+                                        <span id="vis_LEFT" class="pad-badge" style="min-width:32px;">◀</span>
+                                        <div class="pad-badge" style="min-width:32px;background:#707070;">•</div>
+                                        <span id="vis_RIGHT" class="pad-badge" style="min-width:32px;">▶</span>
+                                        <div></div>
+                                        <span id="vis_DOWN" class="pad-badge" style="min-width:32px;">▼</span>
+                                        <div></div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="font-mono-sm fw-bold mb-1">FACE (XINPUT)</div>
+                                    <div class="d-inline-grid" style="grid-template-columns: repeat(3, 32px); gap: 2px;">
+                                        <div></div>
+                                        <span id="vis_Y" class="pad-badge" style="min-width:32px;">Y</span>
+                                        <div></div>
+                                        <span id="vis_X" class="pad-badge" style="min-width:32px;">X</span>
+                                        <div></div>
+                                        <span id="vis_B" class="pad-badge" style="min-width:32px;">B</span>
+                                        <div></div>
+                                        <span id="vis_A" class="pad-badge" style="min-width:32px;">A</span>
+                                        <div></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Analog Sticks -->
+                            <div class="row g-2 text-center">
+                                <div class="col-6">
+                                    <div class="font-mono-sm fw-bold mb-1">Stik Kiri (LS)</div>
+                                    <div class="analog-box">
+                                        <div class="analog-crosshair-h"></div>
+                                        <div class="analog-crosshair-v"></div>
+                                        <div id="dotLS" class="analog-dot"></div>
+                                    </div>
+                                    <div class="font-mono-sm mt-1">
+                                        X: <span id="valLX">0.00</span> | Y: <span id="valLY">0.00</span>
+                                    </div>
+                                    <span id="vis_LS" class="pad-badge mt-1" style="height:22px;font-size:10px;">LS Click</span>
+                                </div>
+                                <div class="col-6">
+                                    <div class="font-mono-sm fw-bold mb-1">Stik Kanan (RS)</div>
+                                    <div class="analog-box">
+                                        <div class="analog-crosshair-h"></div>
+                                        <div class="analog-crosshair-v"></div>
+                                        <div id="dotRS" class="analog-dot"></div>
+                                    </div>
+                                    <div class="font-mono-sm mt-1">
+                                        X: <span id="valRX">0.00</span> | Y: <span id="valRY">0.00</span>
+                                    </div>
+                                    <span id="vis_RS" class="pad-badge mt-1" style="height:22px;font-size:10px;">RS Click</span>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <!-- SISI KANAN: TABEL SET BINDING -->
+                    <div class="col-12 col-lg-7">
+                        <fieldset class="vb-frame h-100 mb-0">
+                            <legend>Set Binding: Raw DirectInput (0079:0006) → Target XInput</legend>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-1">
+                                <span id="remapBanner" class="font-mono-sm fw-bold" style="color:#000080;">
+                                    Klik "Remap" pada baris untuk assign tombol fisik otomatis.
+                                </span>
+                                <div class="d-flex gap-1">
+                                    <button class="vb-btn" onclick="saveConfig()">💾 Save Config</button>
+                                    <button class="vb-btn" onclick="resetDefaults()">↺ Reset Default</button>
+                                </div>
+                            </div>
+                            <div class="vb-inset table-scroll">
+                                <table class="vb-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:28%;">Target XInput</th>
+                                            <th style="width:36%;">Raw Input (USB 0079:0006)</th>
+                                            <th style="width:16%;">State</th>
+                                            <th style="width:20%;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="bindingTableBody">
+                                        <!-- Diisi secara dinamis oleh JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: KONTROL MOTOR GETAR (0.0V - 5.0V) -->
+            <div id="tabHaptics" class="d-none">
+                <fieldset class="vb-frame mb-0">
+                    <legend>Hardware Haptics &amp; Vibration Motor Voltage Control (0.0V – 5.0V PWM)</legend>
+                    <div class="row g-3">
+                        <!-- Motor Kiri (Heavy/Strong) -->
+                        <div class="col-12 col-md-6">
+                            <div class="vb-panel">
+                                <div class="d-flex justify-content-between fw-bold mb-1">
+                                    <span>Motor Kiri (Heavy / Strong Magnitude)</span>
+                                    <span id="leftReadout" class="font-mono-sm" style="color:#000080;">3.5V (70%)</span>
+                                </div>
+                                <input id="sliderLeftV" type="range" min="0" max="5" step="0.1" value="3.5" class="vb-slider" oninput="updateVoltageUI()">
+                                <div class="d-flex justify-content-between font-mono-sm mt-1">
+                                    <span>0.0V (0%)</span>
+                                    <span>2.5V (50%)</span>
+                                    <span>5.0V (100%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Motor Kanan (Weak/Light) -->
+                        <div class="col-12 col-md-6">
+                            <div class="vb-panel">
+                                <div class="d-flex justify-content-between fw-bold mb-1">
+                                    <span>Motor Kanan (Weak / Light Magnitude)</span>
+                                    <span id="rightReadout" class="font-mono-sm" style="color:#000080;">2.5V (50%)</span>
+                                </div>
+                                <input id="sliderRightV" type="range" min="0" max="5" step="0.1" value="2.5" class="vb-slider" oninput="updateVoltageUI()">
+                                <div class="d-flex justify-content-between font-mono-sm mt-1">
+                                    <span>0.0V (0%)</span>
+                                    <span>2.5V (50%)</span>
+                                    <span>5.0V (100%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Durasi & Tombol Test -->
+                        <div class="col-12">
+                            <div class="vb-panel d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <div style="min-width: 220px; flex: 1;">
+                                    <div class="d-flex justify-content-between fw-bold mb-1">
+                                        <span>Durasi Pulse (ms)</span>
+                                        <span id="durationReadout" class="font-mono-sm">500 ms</span>
+                                    </div>
+                                    <input id="sliderDuration" type="range" min="100" max="3000" step="50" value="500" class="vb-slider" oninput="updateVoltageUI()">
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="vb-btn vb-btn-primary" onclick="testRumble()">
+                                        ▶ TEST RUMBLE (Pulse)
+                                    </button>
+                                    <button class="vb-btn vb-btn-danger" onclick="stopRumble()">
+                                        ■ STOP MOTOR
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="font-mono-sm mt-2 p-2" style="background:#ffffe1;border:1px solid #808080;">
+                                <strong>Catatan Teknis:</strong> Slider 0.0V–5.0V dikonversi secara linear menjadi nilai float <code>0.0 – 1.0</code> untuk Web Gamepad Haptics API (<code>vibrationActuator.playEffect("dual-rumble", ...)</code>). Motor rakitan Microntek biasanya mulai berputar stabil di kisaran <strong>1.5V – 2.0V</strong>.
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- TAB 3: EXPORT XINPUT BRIDGE / PROFILE -->
+            <div id="tabBridge" class="d-none">
+                <fieldset class="vb-frame mb-0">
+                    <legend>XInput Bridge / Profile Preview (Kompatibel Konsep XOutput / ViGEm)</legend>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <button class="vb-btn vb-btn-primary" onclick="copyBridgeJson()">📋 Copy JSON ke Clipboard</button>
+                        <button class="vb-btn" onclick="exportJson()">💾 Download .json</button>
+                        <button class="vb-btn" onclick="document.getElementById('importFile').click()">📂 Import .json</button>
+                        <button class="vb-btn" onclick="saveConfig()">Save to localStorage</button>
+                    </div>
+                    <textarea id="bridgePreview" class="vb-inset w-100 font-mono-sm p-2" rows="13" readonly></textarea>
+                </fieldset>
+            </div>
+        </div>
+
+        <!-- 3. LOG KONSOL VB6 -->
+        <fieldset class="vb-frame mb-0">
+            <legend>System Log Console (Hardware Events, Remapping &amp; PWM Commands)</legend>
+            <div id="vbConsole" class="vb-console"></div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+                <span class="font-mono-sm">Tip: Tekan tombol fisik pada controller saat Demo OFF untuk melihat raw index di log.</span>
+                <button class="vb-btn py-0" onclick="clearLog()">Clear Log</button>
+            </div>
+        </fieldset>
+    </div>
+
+    <!-- STATUS BAR BAWAH -->
+    <div class="vb-statusbar">
+        <div class="vb-status-cell">Target: 0079:0006</div>
+        <div class="vb-status-cell">Poll Rate: ~60Hz (rAF)</div>
+        <div class="vb-status-cell" id="sbMode">Mode: HARDWARE</div>
+        <div class="vb-status-cell ms-auto" id="sbClock">00:00:00</div>
+    </div>
+</div>
+
+<!-- MODAL PESAN RETRO (Pengganti alert()) -->
+<div id="vbModal" class="vb-modal-overlay">
+    <div class="vb-window vb-modal-box">
+        <div class="vb-titlebar">
+            <span id="vbModalTitle">Information</span>
+            <button class="vb-win-btn" type="button" onclick="closeModal()">×</button>
+        </div>
+        <div class="p-3">
+            <p id="vbModalMsg" class="mb-3 font-mono-sm"></p>
+            <div class="text-end">
+                <button class="vb-btn vb-btn-primary px-4" onclick="closeModal()">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* =====================================================================
+       1. KONFIGURASI DEFAULT & STATE APLIKASI
+       Ubah bagian ini jika Anda ingin memodifikasi mapping default 0079:0006
+       ===================================================================== */
+    const STORAGE_KEY = 'microntek_0079_0006_xinput_cfg_v1';
+
+    const DEFAULT_BINDINGS = {
+        A:     { type: 'button', index: 2, label: 'Button 2 (X/A)' },
+        B:     { type: 'button', index: 1, label: 'Button 1 (B)' },
+        X:     { type: 'button', index: 3, label: 'Button 3 (Y/X)' },
+        Y:     { type: 'button', index: 0, label: 'Button 0 (Y)' },
+        LB:    { type: 'button', index: 4, label: 'Button 4 (L1)' },
+        RB:    { type: 'button', index: 5, label: 'Button 5 (R1)' },
+        LT:    { type: 'button', index: 6, label: 'Button 6 (L2)' },
+        RT:    { type: 'button', index: 7, label: 'Button 7 (R2)' },
+        Back:  { type: 'button', index: 8, label: 'Button 8 (Select)' },
+        Start: { type: 'button', index: 9, label: 'Button 9 (Start)' },
+        LS:    { type: 'button', index: 10, label: 'Button 10 (L3)' },
+        RS:    { type: 'button', index: 11, label: 'Button 11 (R3)' }
+    };
+
+    const XINPUT_ORDER = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'LS', 'RS'];
+
+    let config = {
+        targetVendor: '0079',
+        targetProduct: '0006',
+        deviceName: 'Microntek USB Joystick',
+        bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)),
+        axes: { LX: 0, LY: 1, RX: 2, RY: 3 },
+        haptics: { leftVoltage: 3.5, rightVoltage: 2.5, durationMs: 500 }
+    };
+
+    let lockedGamepadIndex = null;
+    let isDetecting = false;
+    let isDemoMode = false;
+    let remappingTarget = null;
+    let demoPhase = 0;
+
+    /* =====================================================================
+       2. UTILITAS LOG, MODAL & TAB
+       ===================================================================== */
+    function logMsg(tag, message) {
+        const consoleEl = document.getElementById('vbConsole');
+        const now = new Date();
+        const ts = now.toTimeString().split(' ')[0];
+        const line = `[${ts}] [${tag.padEnd(7)}] ${message}\n`;
+        consoleEl.textContent += line;
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function clearLog() {
+        document.getElementById('vbConsole').textContent = '';
+        logMsg('SYSTEM', 'Console cleared.');
+    }
+
+    function showModal(title, msg) {
+        document.getElementById('vbModalTitle').textContent = title;
+        document.getElementById('vbModalMsg').textContent = msg;
+        document.getElementById('vbModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('vbModal').classList.remove('show');
+    }
+
+    function switchTab(tabName) {
+        const tabs = { mapper: 'tabMapper', haptics: 'tabHaptics', bridge: 'tabBridge' };
+        const btns = { mapper: 'tabBtnMapper', haptics: 'tabBtnHaptics', bridge: 'tabBtnBridge' };
+        Object.keys(tabs).forEach(k => {
+            document.getElementById(tabs[k]).classList.toggle('d-none', k !== tabName);
+            document.getElementById(btns[k]).classList.toggle('active', k === tabName);
+        });
+        if (tabName === 'bridge') updateBridgePreview();
+    }
+
+    /* =====================================================================
+       3. DETEKSI HARDWARE & MODE SIMULASI
+       ===================================================================== */
+    function setStatusUI(state, idLabel) {
+        const led = document.getElementById('statusLed');
+        const txt = document.getElementById('statusText');
+        const dev = document.getElementById('detectedIdText');
+
+        led.className = 'led-indicator';
+        if (state === 'connected') {
+            led.classList.add('led-connected');
+            txt.textContent = 'CONNECTED';
+            txt.style.color = '#006600';
+        } else if (state === 'listening') {
+            led.classList.add('led-listening');
+            txt.textContent = 'WAITING INPUT...';
+            txt.style.color = '#996600';
+        } else {
+            txt.textContent = 'DISCONNECTED';
+            txt.style.color = '#800000';
+        }
+        if (idLabel !== undefined) dev.textContent = idLabel;
+    }
+
+    function startDetection() {
+        isDemoMode = false;
+        document.getElementById('btnDemo').textContent = '🖥️ Simulasi Demo / Hardware Virtual: OFF';
+        document.getElementById('sbMode').textContent = 'Mode: HARDWARE';
+        isDetecting = true;
+        setStatusUI('listening', 'Tekan tombol fisik apa saja di controller...');
+        logMsg('DETECT', 'Mode deteksi aktif. Menunggu input dari Microntek (0079:0006)...');
+    }
+
+    function toggleDemoMode() {
+        isDemoMode = !isDemoMode;
+        isDetecting = false;
+        const btn = document.getElementById('btnDemo');
+        if (isDemoMode) {
+            btn.textContent = '🖥️ Simulasi Demo / Hardware Virtual: ON';
+            document.getElementById('sbMode').textContent = 'Mode: VIRTUAL DEMO';
+            setStatusUI('connected', 'VIRTUAL: Microntek USB Joystick (0079:0006)');
+            logMsg('DEMO', 'Hardware Virtual diaktifkan. Mengirim sinyal simulasi.');
+        } else {
+            btn.textContent = '🖥️ Simulasi Demo / Hardware Virtual: OFF';
+            document.getElementById('sbMode').textContent = 'Mode: HARDWARE';
+            setStatusUI(lockedGamepadIndex !== null ? 'connected' : 'disconnected',
+                lockedGamepadIndex !== null ? `Gamepad #${lockedGamepadIndex}` : '- Belum terkunci -');
+            logMsg('DEMO', 'Hardware Virtual dimatikan.');
+        }
+    }
+
+    function disconnectDevice() {
+        lockedGamepadIndex = null;
+        isDetecting = false;
+        isDemoMode = false;
+        remappingTarget = null;
+        document.getElementById('btnDemo').textContent = '🖥️ Simulasi Demo / Hardware Virtual: OFF';
+        document.getElementById('sbMode').textContent = 'Mode: HARDWARE';
+        setStatusUI('disconnected', '- Belum terkunci -');
+        logMsg('HW', 'Koneksi controller dilepas dari lock.');
+    }
+
+    window.addEventListener('gamepadconnected', (e) => {
+        const gp = e.gamepad;
+        logMsg('EVENT', `gamepadconnected: [${gp.index}] ${gp.id}`);
+        if (lockedGamepadIndex === null && (gp.id.includes('0079') || gp.id.toLowerCase().includes('microntek'))) {
+            lockedGamepadIndex = gp.index;
+            isDetecting = false;
+            setStatusUI('connected', gp.id);
+            logMsg('HW', `Auto-lock ke target Microntek 0079:0006 (index ${gp.index}).`);
+        }
+    });
+
+    window.addEventListener('gamepaddisconnected', (e) => {
+        logMsg('EVENT', `gamepaddisconnected: [${e.gamepad.index}] ${e.gamepad.id}`);
+        if (lockedGamepadIndex === e.gamepad.index) {
+            lockedGamepadIndex = null;
+            setStatusUI('disconnected', '- Terputus -');
+        }
+    });
+
+    /* =====================================================================
+       4. TABEL SET BINDING & REMAPPING
+       ===================================================================== */
+    function renderBindingTable() {
+        const tbody = document.getElementById('bindingTableBody');
+        tbody.innerHTML = '';
+
+        XINPUT_ORDER.forEach(xKey => {
+            const b = config.bindings[xKey];
+            const tr = document.createElement('tr');
+            tr.id = `row_${xKey}`;
+
+            let optionsHtml = '';
+            for (let i = 0; i <= 15; i++) {
+                const selected = (b.type === 'button' && b.index === i) ? 'selected' : '';
+                optionsHtml += `<option value="${i}" ${selected}>Button ${i}</option>`;
+            }
+
+            tr.innerHTML = `
+                <td class="fw-bold font-mono-sm">${xKey}</td>
+                <td>
+                    <select class="vb-select w-100" onchange="manualBind('${xKey}', this.value)">
+                        ${optionsHtml}
+                    </select>
+                </td>
+                <td class="text-center font-mono-sm" id="state_${xKey}">OFF</td>
+                <td class="text-center">
+                    <button class="vb-btn py-0 px-2" onclick="startRemap('${xKey}')">
+                        ${remappingTarget === xKey ? 'Tekan...' : 'Remap'}
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function manualBind(xKey, btnIndex) {
+        const idx = parseInt(btnIndex, 10);
+        config.bindings[xKey] = { type: 'button', index: idx, label: `Button ${idx}` };
+        logMsg('BIND', `Manual bind: XInput [${xKey}] ← Raw Button ${idx}`);
+        updateBridgePreview();
+    }
+
+    function startRemap(xKey) {
+        remappingTarget = xKey;
+        document.getElementById('remapBanner').textContent = `⏳ Menunggu tombol fisik untuk di-assign ke [${xKey}]...`;
+        renderBindingTable();
+        logMsg('REMAP', `Menunggu input tombol fisik untuk XInput [${xKey}]...`);
+    }
+
+    /* =====================================================================
+       5. KONTROL VOLTASE MOTOR GETAR (0.0V - 5.0V)
+       ===================================================================== */
+    function updateVoltageUI() {
+        const lv = parseFloat(document.getElementById('sliderLeftV').value);
+        const rv = parseFloat(document.getElementById('sliderRightV').value);
+        const dur = parseInt(document.getElementById('sliderDuration').value, 10);
+
+        config.haptics.leftVoltage = lv;
+        config.haptics.rightVoltage = rv;
+        config.haptics.durationMs = dur;
+
+        document.getElementById('leftReadout').textContent = `${lv.toFixed(1)}V (${Math.round((lv / 5) * 100)}%)`;
+        document.getElementById('rightReadout').textContent = `${rv.toFixed(1)}V (${Math.round((rv / 5) * 100)}%)`;
+        document.getElementById('durationReadout').textContent = `${dur} ms`;
+    }
+
+    function testRumble() {
+        const strongMag = config.haptics.leftVoltage / 5.0;
+        const weakMag = config.haptics.rightVoltage / 5.0;
+        const dur = config.haptics.durationMs;
+
+        logMsg('PWM', `Kirim dual-rumble | Kiri: ${config.haptics.leftVoltage.toFixed(1)}V (${strongMag.toFixed(2)}) | Kanan: ${config.haptics.rightVoltage.toFixed(1)}V (${weakMag.toFixed(2)}) | ${dur}ms`);
+
+        if (isDemoMode) {
+            logMsg('DEMO', 'Simulasi getar motor aktif (Virtual OK).');
+            return;
+        }
+
+        const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+        const gp = lockedGamepadIndex !== null ? gps[lockedGamepadIndex] : gps.find(g => g);
+
+        if (gp && gp.vibrationActuator && typeof gp.vibrationActuator.playEffect === 'function') {
+            gp.vibrationActuator.playEffect('dual-rumble', {
+                startDelay: 0,
+                duration: dur,
+                strongMagnitude: strongMag,
+                weakMagnitude: weakMag
+            }).catch(err => {
+                logMsg('ERROR', `Gagal playEffect: ${err.message}`);
+            });
+        } else {
+            showModal('Haptics Info', 'Controller fisik dengan dukungan vibrationActuator belum terdeteksi. Pastikan controller terkoneksi via USB & browser mendukung Gamepad Haptics API.');
+        }
+    }
+
+    function stopRumble() {
+        logMsg('PWM', 'Perintah STOP MOTOR (0.0V / 0%) dikirim.');
+        const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+        const gp = lockedGamepadIndex !== null ? gps[lockedGamepadIndex] : gps.find(g => g);
+        if (gp && gp.vibrationActuator && typeof gp.vibrationActuator.reset === 'function') {
+            gp.vibrationActuator.reset().catch(() => {});
+        }
+    }
+
+    /* =====================================================================
+       6. KONFIGURASI: SAVE, EXPORT, IMPORT & RESET
+       ===================================================================== */
+    function saveConfig() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+            logMsg('CONFIG', 'Konfigurasi berhasil disimpan ke localStorage.');
+            showModal('Save Config', 'Konfigurasi mapping dan voltase getar berhasil disimpan ke browser (localStorage).');
+        } catch (err) {
+            logMsg('ERROR', `Gagal menyimpan config: ${err.message}`);
+        }
+    }
+
+    function loadConfig() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.bindings) {
+                config = parsed;
+                document.getElementById('sliderLeftV').value = config.haptics?.leftVoltage ?? 3.5;
+                document.getElementById('sliderRightV').value = config.haptics?.rightVoltage ?? 2.5;
+                document.getElementById('sliderDuration').value = config.haptics?.durationMs ?? 500;
+                updateVoltageUI();
+                logMsg('CONFIG', 'Konfigurasi dimuat dari localStorage.');
+            }
+        } catch (err) {
+            logMsg('ERROR', 'Gagal memuat localStorage, menggunakan default.');
+        }
+    }
+
+    function resetDefaults() {
+        config.bindings = JSON.parse(JSON.stringify(DEFAULT_BINDINGS));
+        config.haptics = { leftVoltage: 3.5, rightVoltage: 2.5, durationMs: 500 };
+        document.getElementById('sliderLeftV').value = 3.5;
+        document.getElementById('sliderRightV').value = 2.5;
+        document.getElementById('sliderDuration').value = 500;
+        updateVoltageUI();
+        renderBindingTable();
+        updateBridgePreview();
+        logMsg('CONFIG', 'Reset ke profil default Microntek 0079:0006.');
+    }
+
+    function buildBridgeObject() {
+        return {
+            profileName: 'Microntek_0079_0006_to_XInput',
+            sourceDevice: {
+                name: config.deviceName,
+                vendorId: config.targetVendor,
+                productId: config.targetProduct,
+                api: 'DirectInput'
+            },
+            targetEmulation: 'XInput (ViGEm / XOutput compatible)',
+            axesMapping: config.axes,
+            buttonBindings: config.bindings,
+            vibrationConfig: {
+                leftMotorVoltage: config.haptics.leftVoltage,
+                rightMotorVoltage: config.haptics.rightVoltage,
+                strongMagnitude: Number((config.haptics.leftVoltage / 5).toFixed(2)),
+                weakMagnitude: Number((config.haptics.rightVoltage / 5).toFixed(2)),
+                defaultPulseMs: config.haptics.durationMs
+            }
+        };
+    }
+
+    function updateBridgePreview() {
+        document.getElementById('bridgePreview').value = JSON.stringify(buildBridgeObject(), null, 2);
+    }
+
+    function exportJson() {
+        const blob = new Blob([JSON.stringify(buildBridgeObject(), null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'microntek-0079-0006-xinput.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        logMsg('EXPORT', 'File konfigurasi JSON diunduh.');
+    }
+
+    function importJson(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (parsed.buttonBindings) config.bindings = parsed.buttonBindings;
+                if (parsed.vibrationConfig) {
+                    config.haptics.leftVoltage = parsed.vibrationConfig.leftMotorVoltage ?? 3.5;
+                    config.haptics.rightVoltage = parsed.vibrationConfig.rightMotorVoltage ?? 2.5;
+                    config.haptics.durationMs = parsed.vibrationConfig.defaultPulseMs ?? 500;
+                    document.getElementById('sliderLeftV').value = config.haptics.leftVoltage;
+                    document.getElementById('sliderRightV').value = config.haptics.rightVoltage;
+                    document.getElementById('sliderDuration').value = config.haptics.durationMs;
+                    updateVoltageUI();
+                }
+                renderBindingTable();
+                updateBridgePreview();
+                logMsg('IMPORT', `Profil berhasil diimpor dari ${file.name}`);
+                showModal('Import Sukses', `Profil konfigurasi dari "${file.name}" berhasil dimuat.`);
+            } catch (err) {
+                logMsg('ERROR', `File JSON tidak valid: ${err.message}`);
+                showModal('Import Gagal', 'Format file JSON tidak valid.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    function copyBridgeJson() {
+        const ta = document.getElementById('bridgePreview');
+        ta.select();
+        document.execCommand('copy');
+        logMsg('CLIP', 'JSON XInput Bridge disalin ke clipboard.');
+        showModal('Copied', 'Konfigurasi JSON XInput Bridge telah disalin ke clipboard.');
+    }
+
+    /* =====================================================================
+       7. LOOP POLLING GAMEPAD REAL-TIME (requestAnimationFrame)
+       ===================================================================== */
+    function updateAnalogDot(dotId, x, y, lxEl, lyEl) {
+        const dot = document.getElementById(dotId);
+        const clampedX = Math.max(-1, Math.min(1, x));
+        const clampedY = Math.max(-1, Math.min(1, y));
+        dot.style.left = `${50 + clampedX * 42}%`;
+        dot.style.top = `${50 + clampedY * 42}%`;
+        document.getElementById(lxEl).textContent = clampedX.toFixed(2);
+        document.getElementById(lyEl).textContent = clampedY.toFixed(2);
+    }
+
+    function pollLoop() {
+        let buttons = [];
+        let axes = [0, 0, 0, 0];
+
+        if (isDemoMode) {
+            demoPhase += 0.04;
+            axes = [Math.sin(demoPhase) * 0.85, Math.cos(demoPhase) * 0.85, Math.cos(demoPhase * 1.3) * 0.7, Math.sin(demoPhase * 1.3) * 0.7];
+            const activeBtn = Math.floor((demoPhase * 1.2) % 12);
+            for (let i = 0; i < 16; i++) {
+                buttons.push({ pressed: i === activeBtn, value: i === activeBtn ? 1 : 0 });
+            }
+        } else {
+            const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+
+            // Mode Deteksi Otomatis ("Press Any Button")
+            if (isDetecting) {
+                for (let gIdx = 0; gIdx < gps.length; gIdx++) {
+                    const gp = gps[gIdx];
+                    if (!gp) continue;
+                    const pressedIdx = gp.buttons.findIndex(b => b && b.pressed);
+                    if (pressedIdx !== -1) {
+                        lockedGamepadIndex = gp.index;
+                        isDetecting = false;
+                        setStatusUI('connected', gp.id);
+                        logMsg('DETECT', `Hardware terkunci: [${gp.index}] ${gp.id} (Triggered by Button ${pressedIdx})`);
+                        break;
+                    }
+                }
+            }
+
+            const activeGp = lockedGamepadIndex !== null ? gps[lockedGamepadIndex] : null;
+            if (activeGp) {
+                buttons = activeGp.buttons;
+                axes = activeGp.axes;
+
+                // Mode Auto-Remap
+                if (remappingTarget) {
+                    const pressedIdx = buttons.findIndex(b => b && b.pressed);
+                    if (pressedIdx !== -1) {
+                        config.bindings[remappingTarget] = { type: 'button', index: pressedIdx, label: `Button ${pressedIdx}` };
+                        logMsg('REMAP', `Selesai! XInput [${remappingTarget}] di-assign ke Raw Button ${pressedIdx}`);
+                        remappingTarget = null;
+                        document.getElementById('remapBanner').textContent = 'Klik "Remap" pada baris untuk assign tombol fisik otomatis.';
+                        renderBindingTable();
+                        updateBridgePreview();
+                    }
+                }
+            }
+        }
+
+        // Update Visualizer Stik Analog
+        updateAnalogDot('dotLS', axes[config.axes.LX] || 0, axes[config.axes.LY] || 0, 'valLX', 'valLY');
+        updateAnalogDot('dotRS', axes[config.axes.RX] || 0, axes[config.axes.RY] || 0, 'valRX', 'valRY');
+
+        // Update D-Pad dari tombol 12-15 atau axis
+        const dpadMap = { UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+        Object.keys(dpadMap).forEach(dir => {
+            const el = document.getElementById(`vis_${dir}`);
+            const isLit = Boolean(buttons[dpadMap[dir]] && buttons[dpadMap[dir]].pressed);
+            if (el) el.classList.toggle('lit', isLit);
+        });
+
+        // Update Visualizer Tombol XInput & Tabel Binding
+        XINPUT_ORDER.forEach(xKey => {
+            const b = config.bindings[xKey];
+            const isPressed = Boolean(buttons[b.index] && buttons[b.index].pressed);
+
+            const visEl = document.getElementById(`vis_${xKey}`);
+            if (visEl) visEl.classList.toggle('lit', isPressed);
+
+            const stateEl = document.getElementById(`state_${xKey}`);
+            const rowEl = document.getElementById(`row_${xKey}`);
+            if (stateEl) stateEl.textContent = isPressed ? 'ON' : 'OFF';
+            if (rowEl) rowEl.classList.toggle('active-row', isPressed);
+        });
+
+        requestAnimationFrame(pollLoop);
+    }
+
+    // Jam status bar
+    setInterval(() => {
+        document.getElementById('sbClock').textContent = new Date().toTimeString().split(' ')[0];
+    }, 1000);
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+        loadConfig();
+        renderBindingTable();
+        updateVoltageUI();
+        updateBridgePreview();
+        logMsg('SYSTEM', 'Microntek USB-to-XInput Utility siap (Target VID:0079 PID:0006).');
+        requestAnimationFrame(pollLoop);
+    });
+</script>
+</body>
+</html>
