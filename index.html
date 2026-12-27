@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardware Utility v1.0 [VID:0079 PID:0006]</title>
+    <title>Microntek USB-to-XInput Mapper & Hardware Utility v1.0 [VID:0079 PID:0006]</title>
     <!-- Bootstrap 5 Grid & Utilities -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -440,6 +440,63 @@
             font-family: var(--win-mono);
             font-size: 11px;
         }
+
+        /* =========================================================
+           GAYA TAMBAHAN: OVERDRIVE, OSILOSKOP & THERMAL GUARD
+           ========================================================= */
+        .vb-overdrive-box {
+            background-color: #fff0d0;
+            border: 2px solid #800000;
+            padding: 8px;
+        }
+        .vb-overdrive-active {
+            background-color: #ffe0e0;
+            box-shadow: inset 0 0 8px rgba(200, 0, 0, 0.25);
+        }
+        .vb-oscilloscope {
+            width: 100%;
+            height: 150px;
+            background-color: #000000;
+            display: block;
+            border-top: 2px solid var(--win-shadow);
+            border-left: 2px solid var(--win-shadow);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+        }
+        .thermal-bar-bg {
+            width: 100%;
+            height: 18px;
+            background-color: #222;
+            border-top: 2px solid var(--win-shadow);
+            border-left: 2px solid var(--win-shadow);
+            border-right: 2px solid var(--win-light);
+            border-bottom: 2px solid var(--win-light);
+            position: relative;
+        }
+        .thermal-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #00cc00;
+            transition: width 0.2s, background-color 0.2s;
+        }
+        .thermal-badge {
+            font-family: var(--win-mono);
+            font-size: 11px;
+            font-weight: bold;
+            padding: 1px 6px;
+            border: 1px solid #000;
+        }
+        .thermal-safe { background: #008000; color: #fff; }
+        .thermal-warm { background: #ffcc00; color: #000; }
+        .thermal-hot  { background: #cc0000; color: #fff; animation: blinkLed 0.4s infinite alternate; }
+        .vb-checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            user-select: none;
+        }
     </style>
 </head>
 <body>
@@ -509,8 +566,11 @@
             <button id="tabBtnMapper" class="vb-tab-btn active" onclick="switchTab('mapper')">
                 🕹️ Mapper &amp; Visualizer
             </button>
+            <button id="tabBtnCalibration" class="vb-tab-btn" onclick="switchTab('calibration')">
+                🎯 Kalibrasi &amp; Deadzone
+            </button>
             <button id="tabBtnHaptics" class="vb-tab-btn" onclick="switchTab('haptics')">
-                ⚡ Motor Getar (0.0V - 5.0V)
+                ⚡ Motor Getar &amp; Overdrive
             </button>
             <button id="tabBtnBridge" class="vb-tab-btn" onclick="switchTab('bridge')">
                 📄 Export XInput Bridge / Profile
@@ -641,9 +701,80 @@
                 </div>
             </div>
 
-            <!-- TAB 2: KONTROL MOTOR GETAR (0.0V - 5.0V) -->
-            <div id="tabHaptics" class="d-none">
+            <!-- TAB BARU: KALIBRASI & DEADZONE ANALOG -->
+            <div id="tabCalibration" class="d-none">
                 <fieldset class="vb-frame mb-0">
+                    <legend>Analog Deadzone, Axis Inversion &amp; Center Zero Calibration</legend>
+                    <div class="row g-3">
+                        <!-- Stik Kiri (LS) -->
+                        <div class="col-12 col-md-6">
+                            <div class="vb-panel h-100">
+                                <div class="fw-bold mb-2" style="color:#000080;">🕹️ Stik Kiri (Left Stick / LS)</div>
+                                <div class="d-flex justify-content-between font-mono-sm mb-1">
+                                    <span>Deadzone Stik Kiri</span>
+                                    <span id="dzLeftReadout" class="fw-bold">8%</span>
+                                </div>
+                                <input id="sliderDzLeft" type="range" min="0" max="30" step="1" value="8" class="vb-slider mb-2" oninput="updateCalibrationUI()">
+                                <div class="d-flex gap-3 mt-2">
+                                    <label class="vb-checkbox-label">
+                                        <input type="checkbox" id="chkInvertLX" onchange="updateCalibrationUI()"> Invert Axis X (LX)
+                                    </label>
+                                    <label class="vb-checkbox-label">
+                                        <input type="checkbox" id="chkInvertLY" onchange="updateCalibrationUI()"> Invert Axis Y (LY)
+                                    </label>
+                                </div>
+                                <div class="font-mono-sm mt-2 p-1 vb-inset">
+                                    Center Offset: X=<span id="offLX">0.000</span> | Y=<span id="offLY">0.000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stik Kanan (RS) -->
+                        <div class="col-12 col-md-6">
+                            <div class="vb-panel h-100">
+                                <div class="fw-bold mb-2" style="color:#000080;">🕹️ Stik Kanan (Right Stick / RS)</div>
+                                <div class="d-flex justify-content-between font-mono-sm mb-1">
+                                    <span>Deadzone Stik Kanan</span>
+                                    <span id="dzRightReadout" class="fw-bold">8%</span>
+                                </div>
+                                <input id="sliderDzRight" type="range" min="0" max="30" step="1" value="8" class="vb-slider mb-2" oninput="updateCalibrationUI()">
+                                <div class="d-flex gap-3 mt-2">
+                                    <label class="vb-checkbox-label">
+                                        <input type="checkbox" id="chkInvertRX" onchange="updateCalibrationUI()"> Invert Axis X (RX)
+                                    </label>
+                                    <label class="vb-checkbox-label">
+                                        <input type="checkbox" id="chkInvertRY" onchange="updateCalibrationUI()"> Invert Axis Y (RY)
+                                    </label>
+                                </div>
+                                <div class="font-mono-sm mt-2 p-1 vb-inset">
+                                    Center Offset: X=<span id="offRX">0.000</span> | Y=<span id="offRY">0.000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aksi Kalibrasi Center Zero -->
+                        <div class="col-12">
+                            <div class="vb-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="font-mono-sm">
+                                    Lepaskan kedua stik analog di posisi tengah, lalu klik <strong>Set Center Zero</strong> untuk menghapus <em>drift</em>.
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="vb-btn vb-btn-primary" onclick="calibrateCenterZero()">
+                                        🎯 Set Center Zero
+                                    </button>
+                                    <button class="vb-btn" onclick="resetCenterZero()">
+                                        ↺ Reset Offset (0.000)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- TAB 2: KONTROL MOTOR GETAR (0.0V - 5.0V) + EXTREME OVERDRIVE + OSILOSKOP -->
+            <div id="tabHaptics" class="d-none">
+                <fieldset class="vb-frame mb-2">
                     <legend>Hardware Haptics &amp; Vibration Motor Voltage Control (0.0V – 5.0V PWM)</legend>
                     <div class="row g-3">
                         <!-- Motor Kiri (Heavy/Strong) -->
@@ -678,31 +809,104 @@
                             </div>
                         </div>
 
-                        <!-- Durasi & Tombol Test -->
+                        <!-- Extreme Overdrive Mode + Pattern Sequencer -->
                         <div class="col-12">
-                            <div class="vb-panel d-flex flex-wrap align-items-center justify-content-between gap-3">
-                                <div style="min-width: 220px; flex: 1;">
-                                    <div class="d-flex justify-content-between fw-bold mb-1">
-                                        <span>Durasi Pulse (ms)</span>
-                                        <span id="durationReadout" class="font-mono-sm">500 ms</span>
+                            <div id="overdriveBox" class="vb-overdrive-box">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-12 col-lg-4">
+                                        <label class="vb-checkbox-label fw-bold" style="color:#800000;font-size:12px;">
+                                            <input type="checkbox" id="chkOverdrive" onchange="toggleOverdriveUI()">
+                                            ⚠️ EXTREME OVERDRIVE MODE (Virtual 200%)
+                                        </label>
+                                        <div class="font-mono-sm mt-1">
+                                            Gain: <strong id="gainReadout">100% (5.0V Virtual)</strong>
+                                        </div>
+                                        <input id="sliderVirtualGain" type="range" min="100" max="200" step="5" value="100" class="vb-slider mt-1" oninput="updateVoltageUI()" disabled>
                                     </div>
-                                    <input id="sliderDuration" type="range" min="100" max="3000" step="50" value="500" class="vb-slider" oninput="updateVoltageUI()">
-                                </div>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <button class="vb-btn vb-btn-primary" onclick="testRumble()">
-                                        ▶ TEST RUMBLE (Pulse)
-                                    </button>
-                                    <button class="vb-btn vb-btn-danger" onclick="stopRumble()">
-                                        ■ STOP MOTOR
-                                    </button>
+                                    <div class="col-12 col-lg-5">
+                                        <div class="fw-bold font-mono-sm mb-1">Rumble Pattern Sequencer / Macro Preset:</div>
+                                        <select id="selectPattern" class="vb-select w-100" onchange="updateVoltageUI()">
+                                            <option value="steady">Steady Max (Konstan Penuh)</option>
+                                            <option value="brutal_pulse">Brutal Pulse (Strobe 60ms)</option>
+                                            <option value="dual_resonance">Dual Resonance (Alternating Heavy/Weak)</option>
+                                            <option value="heartbeat">Macro: Heartbeat (Dup-Dup...)</option>
+                                            <option value="machine_gun">Macro: Machine Gun (Burst Cepat)</option>
+                                            <option value="engine_idle">Macro: Engine Idle (Getar Halus Berirama)</option>
+                                            <option value="earthquake">Macro: Earthquake (Gelombang Gempa Berat)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-lg-3">
+                                        <div class="fw-bold font-mono-sm mb-1">Durasi Pulse / Test:</div>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <input id="sliderDuration" type="range" min="100" max="5000" step="100" value="1000" class="vb-slider" oninput="updateVoltageUI()">
+                                            <span id="durationReadout" class="font-mono-sm text-nowrap">1000ms</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="font-mono-sm mt-2 p-2" style="background:#ffffe1;border:1px solid #808080;">
-                                <strong>Catatan Teknis:</strong> Slider 0.0V–5.0V dikonversi secara linear menjadi nilai float <code>0.0 – 1.0</code> untuk Web Gamepad Haptics API (<code>vibrationActuator.playEffect("dual-rumble", ...)</code>). Motor rakitan Microntek biasanya mulai berputar stabil di kisaran <strong>1.5V – 2.0V</strong>.
+                        </div>
+
+                        <!-- Tombol Kontrol Motor -->
+                        <div class="col-12">
+                            <div class="vb-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="vb-btn vb-btn-primary" onclick="startRumbleSequence()">
+                                        ▶ START RUMBLE / PATTERN
+                                    </button>
+                                    <button class="vb-btn vb-btn-danger" onclick="emergencyStop('Manual Emergency Stop')">
+                                        ■ EMERGENCY STOP (0V)
+                                    </button>
+                                </div>
+                                <div class="font-mono-sm">
+                                    Status Motor: <strong id="motorStatusText" style="color:#006600;">IDLE</strong>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </fieldset>
+
+                <!-- OSILOSKOP PWM & THERMAL GUARD -->
+                <div class="row g-2">
+                    <div class="col-12 col-lg-8">
+                        <fieldset class="vb-frame mb-0 h-100">
+                            <legend>Real-Time Dual-Motor PWM Oscilloscope (Green: Heavy L | Amber: Weak R)</legend>
+                            <canvas id="pwmOscilloscope" class="vb-oscilloscope"></canvas>
+                            <div class="d-flex justify-content-between font-mono-sm mt-1">
+                                <span><span style="color:#008000;font-weight:bold;">■</span> Heavy (Left): <span id="oscLeftPct">0%</span></span>
+                                <span><span style="color:#b8860b;font-weight:bold;">■</span> Weak (Right): <span id="oscRightPct">0%</span></span>
+                                <span>Timebase: Live 60Hz</span>
+                            </div>
+                        </fieldset>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <fieldset class="vb-frame mb-0 h-100">
+                            <legend>Thermal Guard &amp; Auto-Cutoff Safety</legend>
+                            <div class="vb-panel h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="font-mono-sm fw-bold">Virtual Thermal:</span>
+                                    <span id="thermalBadge" class="thermal-badge thermal-safe">SAFE</span>
+                                </div>
+                                <div class="thermal-bar-bg mb-2">
+                                    <div id="thermalBarFill" class="thermal-bar-fill"></div>
+                                </div>
+                                <div class="font-mono-sm mb-2">
+                                    <div><strong>Vibration Runtime:</strong> <span id="runtimeReadout">0.0s</span></div>
+                                    <div><strong>Est. Motor Load:</strong> <span id="tempReadout">25°C (Normal)</span></div>
+                                </div>
+                                <div class="font-mono-sm fw-bold mb-1">Auto-Cutoff (Overdrive):</div>
+                                <select id="selectCutoff" class="vb-select w-100" onchange="updateThermalUI()">
+                                    <option value="5">5 Detik (Aman)</option>
+                                    <option value="10" selected>10 Detik (Standar)</option>
+                                    <option value="15">15 Detik (Agresif)</option>
+                                    <option value="0">Off (Tanpa Batas - Hati-hati!)</option>
+                                </select>
+                                <div class="font-mono-sm mt-2 p-1" style="background:#ffffe1;border:1px solid #808080;">
+                                    Batas USB standar 5.0V. Fitur Overdrive memakai <em>aggressive re-trigger</em> untuk sensasi lebih brutal.
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
             </div>
 
             <!-- TAB 3: EXPORT XINPUT BRIDGE / PROFILE -->
@@ -761,7 +965,7 @@
        1. KONFIGURASI DEFAULT & STATE APLIKASI
        Ubah bagian ini jika Anda ingin memodifikasi mapping default 0079:0006
        ===================================================================== */
-    const STORAGE_KEY = 'microntek_0079_0006_xinput_cfg_v1';
+    const STORAGE_KEY = 'microntek_0079_0006_xinput_cfg_v2';
 
     const DEFAULT_BINDINGS = {
         A:     { type: 'button', index: 2, label: 'Button 2 (X/A)' },
@@ -786,7 +990,26 @@
         deviceName: 'Microntek USB Joystick',
         bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)),
         axes: { LX: 0, LY: 1, RX: 2, RY: 3 },
-        haptics: { leftVoltage: 3.5, rightVoltage: 2.5, durationMs: 500 }
+        calibration: {
+            deadzoneLeft: 8,
+            deadzoneRight: 8,
+            invertLX: false,
+            invertLY: false,
+            invertRX: false,
+            invertRY: false,
+            centerOffset: { LX: 0, LY: 0, RX: 0, RY: 0 }
+        },
+        haptics: {
+            leftVoltage: 3.5,
+            rightVoltage: 2.5,
+            durationMs: 1000,
+            overdriveEnabled: false,
+            virtualGainPct: 100,
+            pattern: 'steady'
+        },
+        thermalGuard: {
+            autoCutoffSec: 10
+        }
     };
 
     let lockedGamepadIndex = null;
@@ -794,6 +1017,18 @@
     let isDemoMode = false;
     let remappingTarget = null;
     let demoPhase = 0;
+    let lastRawAxes = [0, 0, 0, 0];
+
+    // State Sequencer, Osiloskop & Thermal Guard
+    let isRumbling = false;
+    let rumbleTimer = null;
+    let rumbleStartTime = 0;
+    let rumbleStep = 0;
+    let currentLeftPwm = 0;  // 0.0 - 1.0
+    let currentRightPwm = 0; // 0.0 - 1.0
+    let virtualTempC = 25.0; // Suhu virtual (25 - 95°C)
+    const oscHistoryL = new Array(160).fill(0);
+    const oscHistoryR = new Array(160).fill(0);
 
     /* =====================================================================
        2. UTILITAS LOG, MODAL & TAB
@@ -823,13 +1058,24 @@
     }
 
     function switchTab(tabName) {
-        const tabs = { mapper: 'tabMapper', haptics: 'tabHaptics', bridge: 'tabBridge' };
-        const btns = { mapper: 'tabBtnMapper', haptics: 'tabBtnHaptics', bridge: 'tabBtnBridge' };
+        const tabs = {
+            mapper: 'tabMapper',
+            calibration: 'tabCalibration',
+            haptics: 'tabHaptics',
+            bridge: 'tabBridge'
+        };
+        const btns = {
+            mapper: 'tabBtnMapper',
+            calibration: 'tabBtnCalibration',
+            haptics: 'tabBtnHaptics',
+            bridge: 'tabBtnBridge'
+        };
         Object.keys(tabs).forEach(k => {
             document.getElementById(tabs[k]).classList.toggle('d-none', k !== tabName);
             document.getElementById(btns[k]).classList.toggle('active', k === tabName);
         });
         if (tabName === 'bridge') updateBridgePreview();
+        if (tabName === 'haptics') resizeOscilloscope();
     }
 
     /* =====================================================================
@@ -964,33 +1210,104 @@
     }
 
     /* =====================================================================
-       5. KONTROL VOLTASE MOTOR GETAR (0.0V - 5.0V)
+       4B. KALIBRASI ANALOG, DEADZONE & INVERT AXIS
        ===================================================================== */
+    function updateCalibrationUI() {
+        const c = config.calibration;
+        c.deadzoneLeft = parseInt(document.getElementById('sliderDzLeft').value, 10);
+        c.deadzoneRight = parseInt(document.getElementById('sliderDzRight').value, 10);
+        c.invertLX = document.getElementById('chkInvertLX').checked;
+        c.invertLY = document.getElementById('chkInvertLY').checked;
+        c.invertRX = document.getElementById('chkInvertRX').checked;
+        c.invertRY = document.getElementById('chkInvertRY').checked;
+
+        document.getElementById('dzLeftReadout').textContent = `${c.deadzoneLeft}%`;
+        document.getElementById('dzRightReadout').textContent = `${c.deadzoneRight}%`;
+        document.getElementById('offLX').textContent = c.centerOffset.LX.toFixed(3);
+        document.getElementById('offLY').textContent = c.centerOffset.LY.toFixed(3);
+        document.getElementById('offRX').textContent = c.centerOffset.RX.toFixed(3);
+        document.getElementById('offRY').textContent = c.centerOffset.RY.toFixed(3);
+    }
+
+    function applyCalibrationToAxis(rawVal, offset, deadzonePct, invert) {
+        let v = (rawVal || 0) - (offset || 0);
+        const dz = deadzonePct / 100;
+        if (Math.abs(v) < dz) {
+            v = 0;
+        } else {
+            // Skala ulang agar transisi dari luar deadzone tetap halus 0 -> 1
+            const sign = Math.sign(v);
+            v = sign * ((Math.abs(v) - dz) / (1 - dz));
+        }
+        v = Math.max(-1, Math.min(1, v));
+        return invert ? -v : v;
+    }
+
+    function calibrateCenterZero() {
+        config.calibration.centerOffset = {
+            LX: lastRawAxes[config.axes.LX] || 0,
+            LY: lastRawAxes[config.axes.LY] || 0,
+            RX: lastRawAxes[config.axes.RX] || 0,
+            RY: lastRawAxes[config.axes.RY] || 0
+        };
+        updateCalibrationUI();
+        logMsg('CALIB', `Center Zero diset: LX=${config.calibration.centerOffset.LX.toFixed(3)}, LY=${config.calibration.centerOffset.LY.toFixed(3)}, RX=${config.calibration.centerOffset.RX.toFixed(3)}, RY=${config.calibration.centerOffset.RY.toFixed(3)}`);
+        showModal('Kalibrasi Berhasil', 'Titik tengah (Center Zero) kedua stik analog berhasil dikunci untuk menghilangkan drift.');
+    }
+
+    function resetCenterZero() {
+        config.calibration.centerOffset = { LX: 0, LY: 0, RX: 0, RY: 0 };
+        updateCalibrationUI();
+        logMsg('CALIB', 'Center Offset direset ke 0.000.');
+    }
+
+    /* =====================================================================
+       5. KONTROL VOLTASE MOTOR GETAR, OVERDRIVE & PATTERN SEQUENCER
+       ===================================================================== */
+    function toggleOverdriveUI() {
+        const enabled = document.getElementById('chkOverdrive').checked;
+        config.haptics.overdriveEnabled = enabled;
+        document.getElementById('sliderVirtualGain').disabled = !enabled;
+        document.getElementById('overdriveBox').classList.toggle('vb-overdrive-active', enabled);
+        if (!enabled) {
+            document.getElementById('sliderVirtualGain').value = 100;
+            config.haptics.virtualGainPct = 100;
+        }
+        updateVoltageUI();
+        logMsg('OVRDRV', enabled ? 'PERINGATAN: Extreme Overdrive Mode DIAKTIFKAN!' : 'Extreme Overdrive Mode dimatikan.');
+    }
+
     function updateVoltageUI() {
         const lv = parseFloat(document.getElementById('sliderLeftV').value);
         const rv = parseFloat(document.getElementById('sliderRightV').value);
         const dur = parseInt(document.getElementById('sliderDuration').value, 10);
+        const gain = parseInt(document.getElementById('sliderVirtualGain').value, 10);
+        const pattern = document.getElementById('selectPattern').value;
 
         config.haptics.leftVoltage = lv;
         config.haptics.rightVoltage = rv;
         config.haptics.durationMs = dur;
+        config.haptics.virtualGainPct = gain;
+        config.haptics.pattern = pattern;
 
         document.getElementById('leftReadout').textContent = `${lv.toFixed(1)}V (${Math.round((lv / 5) * 100)}%)`;
         document.getElementById('rightReadout').textContent = `${rv.toFixed(1)}V (${Math.round((rv / 5) * 100)}%)`;
-        document.getElementById('durationReadout').textContent = `${dur} ms`;
+        document.getElementById('durationReadout').textContent = `${dur}ms`;
+        document.getElementById('gainReadout').textContent = `${gain}% (${(gain / 20).toFixed(1)}V Virtual)`;
     }
 
-    function testRumble() {
-        const strongMag = config.haptics.leftVoltage / 5.0;
-        const weakMag = config.haptics.rightVoltage / 5.0;
-        const dur = config.haptics.durationMs;
+    function updateThermalUI() {
+        config.thermalGuard.autoCutoffSec = parseInt(document.getElementById('selectCutoff').value, 10);
+        logMsg('SAFETY', config.thermalGuard.autoCutoffSec === 0
+            ? 'Auto-Cutoff DIMATIKAN (awasi suhu motor secara manual!).'
+            : `Auto-Cutoff diset ke ${config.thermalGuard.autoCutoffSec} detik.`);
+    }
 
-        logMsg('PWM', `Kirim dual-rumble | Kiri: ${config.haptics.leftVoltage.toFixed(1)}V (${strongMag.toFixed(2)}) | Kanan: ${config.haptics.rightVoltage.toFixed(1)}V (${weakMag.toFixed(2)}) | ${dur}ms`);
+    function sendHardwareRumble(strongMag, weakMag, durationMs) {
+        currentLeftPwm = Math.max(0, Math.min(1, strongMag));
+        currentRightPwm = Math.max(0, Math.min(1, weakMag));
 
-        if (isDemoMode) {
-            logMsg('DEMO', 'Simulasi getar motor aktif (Virtual OK).');
-            return;
-        }
+        if (isDemoMode) return;
 
         const gps = navigator.getGamepads ? navigator.getGamepads() : [];
         const gp = lockedGamepadIndex !== null ? gps[lockedGamepadIndex] : gps.find(g => g);
@@ -998,23 +1315,225 @@
         if (gp && gp.vibrationActuator && typeof gp.vibrationActuator.playEffect === 'function') {
             gp.vibrationActuator.playEffect('dual-rumble', {
                 startDelay: 0,
-                duration: dur,
-                strongMagnitude: strongMag,
-                weakMagnitude: weakMag
-            }).catch(err => {
-                logMsg('ERROR', `Gagal playEffect: ${err.message}`);
-            });
-        } else {
-            showModal('Haptics Info', 'Controller fisik dengan dukungan vibrationActuator belum terdeteksi. Pastikan controller terkoneksi via USB & browser mendukung Gamepad Haptics API.');
+                duration: durationMs,
+                strongMagnitude: currentLeftPwm,
+                weakMagnitude: currentRightPwm
+            }).catch(() => {});
         }
     }
 
-    function stopRumble() {
-        logMsg('PWM', 'Perintah STOP MOTOR (0.0V / 0%) dikirim.');
+    function startRumbleSequence() {
+        emergencyStop('', true); // Bersihkan timer sebelumnya
+
+        if (!isDemoMode) {
+            const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+            const gp = lockedGamepadIndex !== null ? gps[lockedGamepadIndex] : gps.find(g => g);
+            if (!gp || !gp.vibrationActuator) {
+                showModal('Haptics Info', 'Controller fisik dengan dukungan vibrationActuator belum terdeteksi. Aktifkan Simulasi Demo untuk melihat gelombang Osiloskop PWM.');
+                return;
+            }
+        }
+
+        isRumbling = true;
+        rumbleStartTime = Date.now();
+        rumbleStep = 0;
+        const baseL = config.haptics.leftVoltage / 5.0;
+        const baseR = config.haptics.rightVoltage / 5.0;
+        const gainMult = config.haptics.overdriveEnabled ? (config.haptics.virtualGainPct / 100.0) : 1.0;
+        const pattern = config.haptics.pattern;
+
+        document.getElementById('motorStatusText').textContent = `ACTIVE (${pattern.toUpperCase()})`;
+        document.getElementById('motorStatusText').style.color = '#cc0000';
+        logMsg('PWM', `Start Pattern [${pattern}] | Overdrive: ${config.haptics.overdriveEnabled ? config.haptics.virtualGainPct + '%' : 'OFF'}`);
+
+        const tickMs = 50; // Refresh cepat untuk micro-burst & makro
+        rumbleTimer = setInterval(() => {
+            const elapsedSec = (Date.now() - rumbleStartTime) / 1000;
+            const maxDurSec = config.haptics.durationMs / 1000;
+
+            // Cek Auto-Cutoff Thermal Guard saat Overdrive aktif
+            if (config.haptics.overdriveEnabled && config.thermalGuard.autoCutoffSec > 0 && elapsedSec >= config.thermalGuard.autoCutoffSec) {
+                emergencyStop(`AUTO-CUTOFF! Motor mencapai batas ${config.thermalGuard.autoCutoffSec}s pada mode Overdrive.`);
+                return;
+            }
+
+            // Cek durasi normal
+            if (elapsedSec >= maxDurSec && !config.haptics.overdriveEnabled) {
+                emergencyStop('Durasi pulse selesai.');
+                return;
+            }
+
+            let outL = 0, outR = 0;
+            const s = rumbleStep++;
+
+            switch (pattern) {
+                case 'steady':
+                    outL = baseL * gainMult;
+                    outR = baseR * gainMult;
+                    break;
+                case 'brutal_pulse':
+                    if (s % 2 === 0) { outL = 1.0; outR = 1.0; }
+                    else { outL = 0.1; outR = 0.1; }
+                    break;
+                case 'dual_resonance':
+                    if (s % 4 < 2) { outL = Math.min(1, baseL * gainMult); outR = 0; }
+                    else { outL = 0; outR = Math.min(1, baseR * gainMult); }
+                    break;
+                case 'heartbeat':
+                    // Dup - Dup - jeda panjang
+                    const hb = s % 16;
+                    if (hb === 0 || hb === 1) { outL = 0.95; outR = 0.5; }
+                    else if (hb === 4 || hb === 5) { outL = 0.7; outR = 0.3; }
+                    break;
+                case 'machine_gun':
+                    const mg = s % 3;
+                    outL = mg === 0 ? 1.0 : 0.0;
+                    outR = mg === 0 ? 1.0 : 0.2;
+                    break;
+                case 'engine_idle':
+                    const eng = Math.sin(s * 0.6) * 0.2 + 0.35;
+                    outL = eng * gainMult;
+                    outR = (eng * 0.5) * gainMult;
+                    break;
+                case 'earthquake':
+                    const eq = (Math.sin(s * 0.25) * 0.5 + 0.5);
+                    outL = Math.min(1, (0.4 + eq * 0.6) * gainMult);
+                    outR = Math.min(1, (0.2 + (1 - eq) * 0.5) * gainMult);
+                    break;
+            }
+
+            sendHardwareRumble(Math.min(1, outL), Math.min(1, outR), 100);
+        }, tickMs);
+    }
+
+    function emergencyStop(reason = 'Stopped', silent = false) {
+        if (rumbleTimer) {
+            clearInterval(rumbleTimer);
+            rumbleTimer = null;
+        }
+        isRumbling = false;
+        currentLeftPwm = 0;
+        currentRightPwm = 0;
+
+        const statusEl = document.getElementById('motorStatusText');
+        if (statusEl) {
+            statusEl.textContent = 'IDLE (0.0V)';
+            statusEl.style.color = '#006600';
+        }
+
         const gps = navigator.getGamepads ? navigator.getGamepads() : [];
         const gp = lockedGamepadIndex !== null ? gps[lockedGamepadIndex] : gps.find(g => g);
         if (gp && gp.vibrationActuator && typeof gp.vibrationActuator.reset === 'function') {
             gp.vibrationActuator.reset().catch(() => {});
+        }
+
+        if (!silent && reason) {
+            logMsg('STOP', reason);
+        }
+    }
+
+    /* =====================================================================
+       5B. OSILOSKOP PWM (HTML5 CANVAS) & THERMAL GUARD UPDATE
+       ===================================================================== */
+    function resizeOscilloscope() {
+        const canvas = document.getElementById('pwmOscilloscope');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0) {
+            canvas.width = Math.floor(rect.width);
+            canvas.height = 150;
+        }
+    }
+
+    function drawOscilloscope() {
+        oscHistoryL.push(currentLeftPwm);
+        oscHistoryL.shift();
+        oscHistoryR.push(currentRightPwm);
+        oscHistoryR.shift();
+
+        const pctL = document.getElementById('oscLeftPct');
+        const pctR = document.getElementById('oscRightPct');
+        if (pctL) pctL.textContent = `${Math.round(currentLeftPwm * 100)}%`;
+        if (pctR) pctR.textContent = `${Math.round(currentRightPwm * 100)}%`;
+
+        const canvas = document.getElementById('pwmOscilloscope');
+        if (!canvas || canvas.offsetParent === null) return; // Hanya render saat tab aktif
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // Latar belakang hitam & grid retro hijau gelap
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#003300';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 25) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        const stepX = w / (oscHistoryL.length - 1);
+
+        // Gelombang Motor Kiri (Heavy - Hijau Terang)
+        ctx.strokeStyle = '#00ff00';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        oscHistoryL.forEach((v, i) => {
+            const x = i * stepX;
+            const y = h - 10 - (v * (h - 22));
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Gelombang Motor Kanan (Weak - Amber/Kuning)
+        ctx.strokeStyle = '#ffbb00';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        oscHistoryR.forEach((v, i) => {
+            const x = i * stepX;
+            const y = h - 10 - (v * (h - 22));
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+    }
+
+    function updateThermalSimulation() {
+        const load = (currentLeftPwm + currentRightPwm) / 2;
+        if (load > 0.05) {
+            const heatRate = config.haptics.overdriveEnabled ? 0.25 : 0.10;
+            virtualTempC = Math.min(95, virtualTempC + load * heatRate);
+            const runtimeSec = ((Date.now() - rumbleStartTime) / 1000).toFixed(1);
+            document.getElementById('runtimeReadout').textContent = `${runtimeSec}s`;
+        } else {
+            virtualTempC = Math.max(25, virtualTempC - 0.15);
+            if (!isRumbling) document.getElementById('runtimeReadout').textContent = '0.0s';
+        }
+
+        const pct = Math.round(((virtualTempC - 25) / 70) * 100);
+        const fill = document.getElementById('thermalBarFill');
+        const badge = document.getElementById('thermalBadge');
+        const tempEl = document.getElementById('tempReadout');
+
+        if (fill && badge && tempEl) {
+            fill.style.width = `${pct}%`;
+            if (virtualTempC >= 70) {
+                fill.style.backgroundColor = '#cc0000';
+                badge.className = 'thermal-badge thermal-hot';
+                badge.textContent = 'HOT!';
+                tempEl.textContent = `${virtualTempC.toFixed(0)}°C (Panas!)`;
+            } else if (virtualTempC >= 48) {
+                fill.style.backgroundColor = '#ffcc00';
+                badge.className = 'thermal-badge thermal-warm';
+                badge.textContent = 'WARM';
+                tempEl.textContent = `${virtualTempC.toFixed(0)}°C (Hangat)`;
+            } else {
+                fill.style.backgroundColor = '#00cc00';
+                badge.className = 'thermal-badge thermal-safe';
+                badge.textContent = 'SAFE';
+                tempEl.textContent = `${virtualTempC.toFixed(0)}°C (Normal)`;
+            }
         }
     }
 
@@ -1024,8 +1543,8 @@
     function saveConfig() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-            logMsg('CONFIG', 'Konfigurasi berhasil disimpan ke localStorage.');
-            showModal('Save Config', 'Konfigurasi mapping dan voltase getar berhasil disimpan ke browser (localStorage).');
+            logMsg('CONFIG', 'Konfigurasi lengkap (mapping, kalibrasi, overdrive & thermal) disimpan.');
+            showModal('Save Config', 'Semua pengaturan berhasil disimpan ke browser (localStorage).');
         } catch (err) {
             logMsg('ERROR', `Gagal menyimpan config: ${err.message}`);
         }
@@ -1037,10 +1556,29 @@
             if (!raw) return;
             const parsed = JSON.parse(raw);
             if (parsed && parsed.bindings) {
-                config = parsed;
-                document.getElementById('sliderLeftV').value = config.haptics?.leftVoltage ?? 3.5;
-                document.getElementById('sliderRightV').value = config.haptics?.rightVoltage ?? 2.5;
-                document.getElementById('sliderDuration').value = config.haptics?.durationMs ?? 500;
+                config.bindings = parsed.bindings;
+                if (parsed.calibration) config.calibration = Object.assign(config.calibration, parsed.calibration);
+                if (parsed.haptics) config.haptics = Object.assign(config.haptics, parsed.haptics);
+                if (parsed.thermalGuard) config.thermalGuard = Object.assign(config.thermalGuard, parsed.thermalGuard);
+
+                // Sinkronkan kontrol UI
+                document.getElementById('sliderDzLeft').value = config.calibration.deadzoneLeft;
+                document.getElementById('sliderDzRight').value = config.calibration.deadzoneRight;
+                document.getElementById('chkInvertLX').checked = config.calibration.invertLX;
+                document.getElementById('chkInvertLY').checked = config.calibration.invertLY;
+                document.getElementById('chkInvertRX').checked = config.calibration.invertRX;
+                document.getElementById('chkInvertRY').checked = config.calibration.invertRY;
+
+                document.getElementById('sliderLeftV').value = config.haptics.leftVoltage;
+                document.getElementById('sliderRightV').value = config.haptics.rightVoltage;
+                document.getElementById('sliderDuration').value = config.haptics.durationMs;
+                document.getElementById('chkOverdrive').checked = config.haptics.overdriveEnabled;
+                document.getElementById('sliderVirtualGain').value = config.haptics.virtualGainPct;
+                document.getElementById('sliderVirtualGain').disabled = !config.haptics.overdriveEnabled;
+                document.getElementById('selectPattern').value = config.haptics.pattern;
+                document.getElementById('selectCutoff').value = config.thermalGuard.autoCutoffSec;
+
+                updateCalibrationUI();
                 updateVoltageUI();
                 logMsg('CONFIG', 'Konfigurasi dimuat dari localStorage.');
             }
@@ -1051,10 +1589,33 @@
 
     function resetDefaults() {
         config.bindings = JSON.parse(JSON.stringify(DEFAULT_BINDINGS));
-        config.haptics = { leftVoltage: 3.5, rightVoltage: 2.5, durationMs: 500 };
+        config.calibration = {
+            deadzoneLeft: 8, deadzoneRight: 8,
+            invertLX: false, invertLY: false, invertRX: false, invertRY: false,
+            centerOffset: { LX: 0, LY: 0, RX: 0, RY: 0 }
+        };
+        config.haptics = {
+            leftVoltage: 3.5, rightVoltage: 2.5, durationMs: 1000,
+            overdriveEnabled: false, virtualGainPct: 100, pattern: 'steady'
+        };
+        config.thermalGuard = { autoCutoffSec: 10 };
+
+        document.getElementById('sliderDzLeft').value = 8;
+        document.getElementById('sliderDzRight').value = 8;
+        document.getElementById('chkInvertLX').checked = false;
+        document.getElementById('chkInvertLY').checked = false;
+        document.getElementById('chkInvertRX').checked = false;
+        document.getElementById('chkInvertRY').checked = false;
         document.getElementById('sliderLeftV').value = 3.5;
         document.getElementById('sliderRightV').value = 2.5;
-        document.getElementById('sliderDuration').value = 500;
+        document.getElementById('sliderDuration').value = 1000;
+        document.getElementById('chkOverdrive').checked = false;
+        document.getElementById('sliderVirtualGain').value = 100;
+        document.getElementById('sliderVirtualGain').disabled = true;
+        document.getElementById('selectPattern').value = 'steady';
+        document.getElementById('selectCutoff').value = 10;
+
+        updateCalibrationUI();
         updateVoltageUI();
         renderBindingTable();
         updateBridgePreview();
@@ -1063,7 +1624,7 @@
 
     function buildBridgeObject() {
         return {
-            profileName: 'Microntek_0079_0006_to_XInput',
+            profileName: 'Microntek_0079_0006_to_XInput_Pro',
             sourceDevice: {
                 name: config.deviceName,
                 vendorId: config.targetVendor,
@@ -1072,14 +1633,19 @@
             },
             targetEmulation: 'XInput (ViGEm / XOutput compatible)',
             axesMapping: config.axes,
+            analogCalibration: config.calibration,
             buttonBindings: config.bindings,
             vibrationConfig: {
                 leftMotorVoltage: config.haptics.leftVoltage,
                 rightMotorVoltage: config.haptics.rightVoltage,
                 strongMagnitude: Number((config.haptics.leftVoltage / 5).toFixed(2)),
                 weakMagnitude: Number((config.haptics.rightVoltage / 5).toFixed(2)),
-                defaultPulseMs: config.haptics.durationMs
-            }
+                defaultPulseMs: config.haptics.durationMs,
+                overdriveEnabled: config.haptics.overdriveEnabled,
+                virtualGainPct: config.haptics.virtualGainPct,
+                pattern: config.haptics.pattern
+            },
+            thermalGuard: config.thermalGuard
         };
     }
 
@@ -1092,10 +1658,10 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'microntek-0079-0006-xinput.json';
+        a.download = 'microntek-0079-0006-xinput-pro.json';
         a.click();
         URL.revokeObjectURL(url);
-        logMsg('EXPORT', 'File konfigurasi JSON diunduh.');
+        logMsg('EXPORT', 'File konfigurasi JSON lengkap diunduh.');
     }
 
     function importJson(event) {
@@ -1106,19 +1672,38 @@
             try {
                 const parsed = JSON.parse(e.target.result);
                 if (parsed.buttonBindings) config.bindings = parsed.buttonBindings;
+                if (parsed.analogCalibration) config.calibration = Object.assign(config.calibration, parsed.analogCalibration);
                 if (parsed.vibrationConfig) {
                     config.haptics.leftVoltage = parsed.vibrationConfig.leftMotorVoltage ?? 3.5;
                     config.haptics.rightVoltage = parsed.vibrationConfig.rightMotorVoltage ?? 2.5;
-                    config.haptics.durationMs = parsed.vibrationConfig.defaultPulseMs ?? 500;
-                    document.getElementById('sliderLeftV').value = config.haptics.leftVoltage;
-                    document.getElementById('sliderRightV').value = config.haptics.rightVoltage;
-                    document.getElementById('sliderDuration').value = config.haptics.durationMs;
-                    updateVoltageUI();
+                    config.haptics.durationMs = parsed.vibrationConfig.defaultPulseMs ?? 1000;
+                    config.haptics.overdriveEnabled = Boolean(parsed.vibrationConfig.overdriveEnabled);
+                    config.haptics.virtualGainPct = parsed.vibrationConfig.virtualGainPct ?? 100;
+                    config.haptics.pattern = parsed.vibrationConfig.pattern ?? 'steady';
                 }
+                if (parsed.thermalGuard) config.thermalGuard = Object.assign(config.thermalGuard, parsed.thermalGuard);
+
+                document.getElementById('sliderDzLeft').value = config.calibration.deadzoneLeft;
+                document.getElementById('sliderDzRight').value = config.calibration.deadzoneRight;
+                document.getElementById('chkInvertLX').checked = config.calibration.invertLX;
+                document.getElementById('chkInvertLY').checked = config.calibration.invertLY;
+                document.getElementById('chkInvertRX').checked = config.calibration.invertRX;
+                document.getElementById('chkInvertRY').checked = config.calibration.invertRY;
+                document.getElementById('sliderLeftV').value = config.haptics.leftVoltage;
+                document.getElementById('sliderRightV').value = config.haptics.rightVoltage;
+                document.getElementById('sliderDuration').value = config.haptics.durationMs;
+                document.getElementById('chkOverdrive').checked = config.haptics.overdriveEnabled;
+                document.getElementById('sliderVirtualGain').value = config.haptics.virtualGainPct;
+                document.getElementById('sliderVirtualGain').disabled = !config.haptics.overdriveEnabled;
+                document.getElementById('selectPattern').value = config.haptics.pattern;
+                document.getElementById('selectCutoff').value = config.thermalGuard.autoCutoffSec;
+
+                updateCalibrationUI();
+                updateVoltageUI();
                 renderBindingTable();
                 updateBridgePreview();
                 logMsg('IMPORT', `Profil berhasil diimpor dari ${file.name}`);
-                showModal('Import Sukses', `Profil konfigurasi dari "${file.name}" berhasil dimuat.`);
+                showModal('Import Sukses', `Profil konfigurasi lengkap dari "${file.name}" berhasil dimuat.`);
             } catch (err) {
                 logMsg('ERROR', `File JSON tidak valid: ${err.message}`);
                 showModal('Import Gagal', 'Format file JSON tidak valid.');
@@ -1188,8 +1773,12 @@
                 if (remappingTarget) {
                     const pressedIdx = buttons.findIndex(b => b && b.pressed);
                     if (pressedIdx !== -1) {
-                        config.bindings[remappingTarget] = { type: 'button', index: pressedIdx, label: `Button ${pressedIdx}` };
-                        logMsg('REMAP', `Selesai! XInput [${remappingTarget}] di-assign ke Raw Button ${pressedIdx}`);
+                        config.bindings[remappingTarget] = {
+                            type: 'button',
+                            index: pressedIdx,
+                            label: `Button ${pressedIdx}`
+                        };
+                        logMsg('REMAP', `Auto-remap sukses: XInput [${remappingTarget}] ← Raw Button ${pressedIdx}`);
                         remappingTarget = null;
                         document.getElementById('remapBanner').textContent = 'Klik "Remap" pada baris untuk assign tombol fisik otomatis.';
                         renderBindingTable();
@@ -1199,9 +1788,20 @@
             }
         }
 
-        // Update Visualizer Stik Analog
-        updateAnalogDot('dotLS', axes[config.axes.LX] || 0, axes[config.axes.LY] || 0, 'valLX', 'valLY');
-        updateAnalogDot('dotRS', axes[config.axes.RX] || 0, axes[config.axes.RY] || 0, 'valRX', 'valRY');
+        // Update Visualizer Stik Analog (dengan Kalibrasi, Deadzone & Invert Axis)
+        lastRawAxes = axes.slice(0, 4);
+        const c = config.calibration;
+        const lx = applyCalibrationToAxis(axes[config.axes.LX], c.centerOffset.LX, c.deadzoneLeft, c.invertLX);
+        const ly = applyCalibrationToAxis(axes[config.axes.LY], c.centerOffset.LY, c.deadzoneLeft, c.invertLY);
+        const rx = applyCalibrationToAxis(axes[config.axes.RX], c.centerOffset.RX, c.deadzoneRight, c.invertRX);
+        const ry = applyCalibrationToAxis(axes[config.axes.RY], c.centerOffset.RY, c.deadzoneRight, c.invertRY);
+
+        updateAnalogDot('dotLS', lx, ly, 'valLX', 'valLY');
+        updateAnalogDot('dotRS', rx, ry, 'valRX', 'valRY');
+
+        // Update Osiloskop PWM & Thermal Guard
+        drawOscilloscope();
+        updateThermalSimulation();
 
         // Update D-Pad dari tombol 12-15 atau axis
         const dpadMap = { UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
@@ -1237,9 +1837,12 @@
     window.addEventListener('DOMContentLoaded', () => {
         loadConfig();
         renderBindingTable();
+        updateCalibrationUI();
         updateVoltageUI();
         updateBridgePreview();
-        logMsg('SYSTEM', 'Microntek USB-to-XInput Utility siap (Target VID:0079 PID:0006).');
+        resizeOscilloscope();
+        window.addEventListener('resize', resizeOscilloscope);
+        logMsg('SYSTEM', 'Microntek USB-to-XInput Utility v2.0 siap (Kalibrasi + PWM Oscilloscope + Thermal Guard).');
         requestAnimationFrame(pollLoop);
     });
 </script>
